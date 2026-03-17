@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Fullscreen digital wall clock." />
+    <title>Clock</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+    <style>
+      /* =============================================
+         DESIGN TOKENS
+      ============================================= */
+      :root {
+        --bg:           #0c0c0c;
+        --text-primary: #f0f0f0;
+        --text-dim:     #5a5a6a;
+        --text-sec:     #8a8a9a;      /* seconds colour */
+        --accent:       #3b82f6;
+        --divider:      #202028;
+
+        --font-clock: 'DM Mono', 'Courier New', monospace;
+        --font-ui:    'DM Sans', system-ui, sans-serif;
+      }
+
+      /* =============================================
+         RESET
+      ============================================= */
+      *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text-primary);
+        font-family: var(--font-ui);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+
+      /* =============================================
+         HERO CLOCK — Main city (center of screen)
+      ============================================= */
+      .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        flex: 1;                       /* Takes all available vertical space */
+        justify-content: center;
+      }
+
+      .hero__city {
+        font-family: var(--font-ui);
+        font-size: clamp(0.65rem, 1.1vw, 0.9rem);
+        font-weight: 400;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        color: var(--text-dim);
+        margin-bottom: clamp(14px, 2.5vw, 30px);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* Blue dot before city name */
+      .hero__city::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .hero__time {
+        font-family: var(--font-clock);
+        font-size: clamp(4.5rem, 16vw, 16rem);
+        font-weight: 300;
+        letter-spacing: -4px;
+        color: var(--text-primary);
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        animation: breathe 4s ease-in-out infinite;
+      }
+
+      .hero__time .sec { color: var(--text-sec); }
+
+      @keyframes breathe {
+        0%, 100% { opacity: 1; }
+        50%       { opacity: 0.90; }
+      }
+
+      .hero__date {
+        font-family: var(--font-ui);
+        font-size: clamp(0.7rem, 1.3vw, 1rem);
+        font-weight: 300;
+        color: var(--text-dim);
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin-top: clamp(12px, 2vw, 28px);
+      }
+
+
+      /* =============================================
+         SECONDARY CLOCKS — other cities at the bottom
+         A horizontal row pinned above the floor.
+      ============================================= */
+      .secondary-bar {
+        width: 100%;
+        border-top: 1px solid var(--divider);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        padding: 18px 40px;
+        flex-shrink: 0;             /* Never squish this row */
+        overflow-x: auto;           /* Scroll on very small screens */
+      }
+
+      /* Each individual city in the bottom bar */
+      .city-clock {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 0 clamp(20px, 3vw, 48px);
+        flex-shrink: 0;
+      }
+
+      /* Vertical divider between cities */
+      .city-clock + .city-clock {
+        border-left: 1px solid var(--divider);
+      }
+
+      .city-clock__label {
+        font-size: 0.62rem;
+        font-weight: 500;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--text-dim);
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .city-clock__time {
+        font-family: var(--font-clock);
+        font-size: clamp(1.1rem, 2.2vw, 1.8rem);
+        font-weight: 300;
+        color: var(--text-primary);
+        letter-spacing: -0.5px;
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+      }
+
+      .city-clock__time .sec { color: var(--text-sec); }
+    </style>
+  </head>
+
+  <body>
+
+    <!-- ── Hero clock (main, fullscreen center) ── -->
+    <div class="hero">
+      <p class="hero__city" id="hero-city">Singapore</p>
+      <p class="hero__time" id="hero-time">--:--<span class="sec">:--</span></p>
+      <p class="hero__date" id="hero-date">Loading...</p>
+    </div>
+
+    <!--
+      ── Secondary city bar ──
+      Cards are built automatically from the CITIES array in script.js.
+      To add or remove a city, just edit that array — no HTML changes needed.
+    -->
+    <div class="secondary-bar" id="secondary-bar" aria-label="World clocks"></div>
+
+
+    <script>
+      /* =============================================
+         CONFIGURATION
+         ─────────────────────────────────────────────
+         HERO     — the main large clock.
+         CITIES   — the smaller clocks in the bottom bar.
+
+         To add a new city to the bottom bar:
+           1. Copy any existing object in CITIES.
+           2. Change label, flag, timezone, and use12h.
+           3. Save — that's it.
+
+         IANA timezone list:
+         https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+      ============================================= */
+
+      const HERO = {
+        label:    'Singapore',
+        timezone: 'Asia/Singapore',
+        use12h:   false,
+      };
+
+      /* ── ADD OR REMOVE CITIES HERE ── */
+      const CITIES = [
+        { label: 'Tokyo',    flag: '🇯🇵', timezone: 'Asia/Tokyo',        use12h: false },
+        { label: 'Dubai',    flag: '🇦🇪', timezone: 'Asia/Dubai',        use12h: false },
+        { label: 'London',   flag: '🇬🇧', timezone: 'Europe/London',     use12h: false },
+        { label: 'New York', flag: '🇺🇸', timezone: 'America/New_York',  use12h: true  },
+        { label: 'Tashkent', flag: '🇺🇿', timezone: 'Asia/Tashkent',     use12h: false },
+      ];
+
+
+      /* =============================================
+         DOM REFERENCES — hero clock
+      ============================================= */
+      const heroTimeEl = document.getElementById('hero-time');
+      const heroDateEl = document.getElementById('hero-date');
+      const heroCityEl = document.getElementById('hero-city');
+      const bar        = document.getElementById('secondary-bar');
+
+      heroCityEl.textContent = HERO.label;
+
+
+      /* =============================================
+         FORMATTERS
+         Created once and reused — more efficient than
+         constructing a new formatter every second.
+      ============================================= */
+      function makeTimeFmt(timezone, use12h) {
+        return new Intl.DateTimeFormat('en-GB', {
+          timeZone: timezone,
+          hour:     '2-digit',
+          minute:   '2-digit',
+          second:   '2-digit',
+          hour12:   use12h,
+        });
+      }
+
+      const heroTimeFmt = makeTimeFmt(HERO.timezone, HERO.use12h);
+
+      const heroDateFmt = new Intl.DateTimeFormat('en-GB', {
+        timeZone: HERO.timezone,
+        weekday:  'long',
+        day:      'numeric',
+        month:    'long',
+        year:     'numeric',
+      });
+
+      /* One formatter per secondary city */
+      const cityFmts = CITIES.map(function (city) {
+        return makeTimeFmt(city.timezone, city.use12h);
+      });
+
+
+      /* =============================================
+         BUILD SECONDARY BAR
+         Runs once on load to create the city cards.
+         tick() then updates their time every second.
+      ============================================= */
+      CITIES.forEach(function (city, index) {
+        const div = document.createElement('div');
+        div.className = 'city-clock';
+        div.setAttribute('aria-label', city.label + ' time');
+
+        div.innerHTML = `
+          <p class="city-clock__label">
+            <span aria-hidden="true">${city.flag}</span>
+            ${city.label}
+          </p>
+          <p class="city-clock__time" data-index="${index}">
+            --:--<span class="sec">:--</span>
+          </p>
+        `;
+
+        bar.appendChild(div);
+      });
+
+
+      /* =============================================
+         splitTime(fullTimeString)
+         ─────────────────────────────────────────────
+         Splits "17:59:04" into mainTime="17:59" and seconds=":04".
+         Also handles 12h format: "05:59:04 am" → "05:59 am" / ":04".
+      ============================================= */
+      function splitTime(full) {
+        const i       = full.lastIndexOf(':');
+        const rawSec  = full.slice(i);                  /* ":04" or ":04 am" */
+        const secOnly = full.slice(i, i + 3);           /* ":04" */
+        const suffix  = full.slice(i + 3);              /* " am" or "" */
+        const main    = full.slice(0, i) + suffix;      /* "17:59" or "05:59 am" */
+        return { main, sec: secOnly, suffix };
+      }
+
+      /* =============================================
+         renderTime(element, timeString)
+         Writes the split time into an element.
+      ============================================= */
+      function renderTime(el, full) {
+        if (!el) return;
+        const { main, sec } = splitTime(full);
+        el.innerHTML = main + '<span class="sec">' + sec + '</span>';
+      }
+
+
+      /* =============================================
+         tick() — runs every second
+      ============================================= */
+      function tick() {
+        const now = new Date();
+
+        /* Hero */
+        renderTime(heroTimeEl, heroTimeFmt.format(now));
+        heroDateEl.textContent = heroDateFmt.format(now);
+
+        /* Secondary cities */
+        CITIES.forEach(function (city, index) {
+          const el = bar.querySelector('[data-index="' + index + '"]');
+          renderTime(el, cityFmts[index].format(now));
+        });
+      }
+
+      /* Start immediately, then every second */
+      tick();
+      setInterval(tick, 1000);
+    </script>
+
+  </body>
+</html>

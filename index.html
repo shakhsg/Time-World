@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Time World — Add and track live clocks for cities around the world." />
+    <title>Time World</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+
+    <!-- ══════════════════════════════
+         SITE HEADER
+    ══════════════════════════════ -->
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <span class="site-logo">
+          <!-- Globe SVG icon -->
+          <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          Time World
+        </span>
+        <p class="site-tagline">Live clocks around the world</p>
+      </div>
+    </header>
+
+    <!-- ══════════════════════════════
+         MAIN
+    ══════════════════════════════ -->
+    <main class="main-content container">
+
+      <!-- ── Hero: Singapore (always visible, never removable) ── -->
+      <section class="hero-clock" aria-label="Singapore — primary clock">
+        <div class="hero-clock__location">
+          <span class="hero-clock__flag" aria-hidden="true">🇸🇬</span>
+          <div>
+            <h1 class="hero-clock__city">Singapore</h1>
+            <p class="hero-clock__tz">Asia / Singapore &nbsp;·&nbsp; UTC +8</p>
+          </div>
+        </div>
+        <p class="hero-clock__time" id="time-sg">--:--:--</p>
+        <p class="hero-clock__date" id="date-sg">Loading...</p>
+      </section>
+
+      <!-- ── Add Clock control panel ── -->
+      <section class="add-clock-panel" aria-label="Add a world clock">
+        <h2 class="add-clock-panel__heading">Add a city clock</h2>
+
+        <div class="add-clock-panel__controls">
+
+          <!--
+            Dropdown of available cities.
+            Options are rendered dynamically by script.js so
+            already-added cities are greyed out / disabled.
+          -->
+          <div class="select-wrapper">
+            <select id="city-select" class="city-select" aria-label="Select a city">
+              <!-- Options injected by script.js -->
+            </select>
+            <!-- Down-arrow icon inside the select -->
+            <svg class="select-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </div>
+
+          <!-- Add button -->
+          <button id="add-btn" class="btn btn--primary" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2.5"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 width="16" height="16" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Add Clock
+          </button>
+
+        </div>
+
+        <!-- Error / info toast message (shown briefly) -->
+        <p class="add-clock-panel__message" id="add-message" role="alert" aria-live="polite"></p>
+      </section>
+
+      <!-- ── Dynamic clock cards ── -->
+      <!--
+        Cards are created and removed entirely by script.js.
+        This div is the container — script.js fills it.
+      -->
+      <section class="clocks-section" aria-label="Added city clocks">
+        <h3 class="clocks-section__heading" id="clocks-heading">
+          <!-- Text set by script.js: "Your clocks (n)" or hidden when empty -->
+        </h3>
+        <div class="cards-grid" id="cards-grid">
+          <!-- Clock cards injected here by script.js -->
+        </div>
+
+        <!-- Empty state shown when no clocks have been added yet -->
+        <div class="empty-state" id="empty-state" aria-hidden="true">
+          <p>No city clocks added yet.</p>
+          <p>Use the dropdown above to add one.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ══════════════════════════════
+         FOOTER
+    ══════════════════════════════ -->
+    <footer class="site-footer">
+      <div class="container">
+        <p>Updates every second &nbsp;·&nbsp; Built with HTML, CSS &amp; JavaScript</p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+
+  </body>
+</html>

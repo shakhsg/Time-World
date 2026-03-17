@@ -1,0 +1,488 @@
+/* ================================================
+   style.css — Time World
+   Design principle: Ultra-clean. Readability first.
+   - Pure white surfaces
+   - Strong typographic scale
+   - Generous whitespace
+   - Minimal borders and zero noise
+   ================================================ */
+
+
+/* -----------------------------------------------
+   0. DESIGN TOKENS
+----------------------------------------------- */
+:root {
+  /* Palette — near-white background, pure white cards */
+  --color-bg:           #f7f8fa;
+  --color-surface:      #ffffff;
+  --color-border:       #eaecf0;
+
+  /* Text — high contrast scale */
+  --color-text-primary:   #111317;   /* Almost black — maximum readability */
+  --color-text-secondary: #52576b;   /* Clear secondary info */
+  --color-text-muted:     #a0a6b8;   /* Soft for labels/metadata */
+
+  /* Single accent — calm blue */
+  --color-accent:       #2563eb;
+  --color-accent-hover: #1d4ed8;
+
+  /* Danger (remove button) */
+  --color-danger:       #e53e3e;
+  --color-danger-bg:    #fff5f5;
+
+  /* Feedback */
+  --color-success:      #16a34a;
+  --color-error:        #dc2626;
+
+  /* Typography */
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Spacing — generous throughout */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* Border radius */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+
+  /* Shadows — extremely subtle */
+  --shadow-card: 0 1px 4px rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  --shadow-hero: 0 2px 12px rgba(0, 0, 0, 0.07), 0 0 0 1px rgba(0, 0, 0, 0.04);
+
+  --transition: 0.15s ease;
+}
+
+
+/* -----------------------------------------------
+   1. RESET & BASE
+----------------------------------------------- */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font);
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.5;
+}
+
+/* Reusable centred container */
+.container {
+  max-width: 960px;
+  width: 100%;
+  margin: 0 auto;
+  padding-inline: var(--space-6);   /* 32px each side */
+}
+
+
+/* -----------------------------------------------
+   2. SITE HEADER
+----------------------------------------------- */
+.site-header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+}
+
+.site-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  color: var(--color-text-primary);
+}
+
+.logo-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.site-tagline {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+
+/* -----------------------------------------------
+   3. MAIN LAYOUT
+----------------------------------------------- */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);         /* 48px between main sections */
+  padding-top: var(--space-7);
+  padding-bottom: var(--space-8);
+}
+
+
+/* -----------------------------------------------
+   4. HERO CLOCK — Singapore
+   The most important element. Maximise clarity.
+----------------------------------------------- */
+.hero-clock {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-hero);
+  padding: var(--space-8) var(--space-7);   /* 64px × 48px */
+  text-align: center;
+
+  /* Thin top accent line — the only decoration */
+  border-top: 2px solid var(--color-accent);
+}
+
+.hero-clock__location {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.hero-clock__flag {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.hero-clock__city {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--color-text-primary);
+}
+
+.hero-clock__tz {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+  letter-spacing: 0.2px;
+}
+
+/* The time — as large and legible as possible */
+.hero-clock__time {
+  font-size: clamp(4rem, 11vw, 7.5rem);
+  font-weight: 800;
+  letter-spacing: -4px;
+  color: var(--color-text-primary);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Seconds — same size and colour as HH:MM */
+.hero-clock__time .seconds {
+  font-size: 1em;
+  font-weight: 800;
+  color: inherit;
+  letter-spacing: -4px;
+  vertical-align: baseline;
+}
+
+.hero-clock__date {
+  margin-top: var(--space-4);
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
+
+/* -----------------------------------------------
+   5. ADD CLOCK PANEL
+----------------------------------------------- */
+.add-clock-panel {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-5) var(--space-6);   /* 24px × 32px */
+}
+
+.add-clock-panel__heading {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-3);
+}
+
+.add-clock-panel__controls {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* ── Select ── */
+.select-wrapper {
+  position: relative;
+  flex: 1;
+  min-width: 180px;
+}
+
+.city-select {
+  width: 100%;
+  padding: 9px 38px 9px 12px;
+  font-family: var(--font);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  appearance: none;
+  cursor: pointer;
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.city-select:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.city-select option:disabled {
+  color: var(--color-text-muted);
+}
+
+.select-arrow {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+/* ── Button ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  font-family: var(--font);
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  outline: none;
+  transition: background var(--transition), transform var(--transition);
+}
+
+.btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn--primary {
+  background: var(--color-accent);
+  color: #fff;
+}
+.btn--primary:hover { background: var(--color-accent-hover); }
+
+/* Feedback message */
+.add-clock-panel__message {
+  margin-top: var(--space-3);
+  font-size: 0.8rem;
+  font-weight: 500;
+  min-height: 1.2em;
+}
+.add-clock-panel__message.error   { color: var(--color-error); }
+.add-clock-panel__message.success { color: var(--color-success); }
+
+
+/* -----------------------------------------------
+   6. CLOCKS SECTION — city cards
+----------------------------------------------- */
+.clocks-section__heading {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-4);
+}
+
+/* Auto-fill grid: min 220px per card */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+/* Empty state */
+.empty-state {
+  padding: var(--space-7) var(--space-5);
+  text-align: center;
+  border: 1.5px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+/* Hidden utility */
+.hidden { display: none !important; }
+
+
+/* -----------------------------------------------
+   7. CLOCK CARD
+----------------------------------------------- */
+.clock-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-4) var(--space-5);   /* 16px × 24px */
+  transition: box-shadow var(--transition), transform var(--transition);
+}
+
+/* Enter animation */
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.clock-card { animation: card-in 0.2s ease both; }
+
+.clock-card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.09);
+  transform: translateY(-2px);
+}
+
+/* Card header row */
+.clock-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.clock-card__location {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.clock-card__flag { font-size: 1.4rem; line-height: 1; }
+
+.clock-card__city {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.clock-card__tz {
+  font-size: 0.68rem;
+  color: var(--color-text-muted);
+  margin-top: 1px;
+}
+
+/* Remove (×) button */
+.clock-card__remove {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: var(--space-1);
+  border-radius: 6px;
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: color var(--transition), background var(--transition);
+}
+.clock-card__remove:hover {
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
+}
+
+/* Card time — readable, not oversized */
+.clock-card__time {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+/* Seconds — same size and colour as HH:MM */
+.clock-card__time .seconds {
+  font-size: 1em;
+  font-weight: 700;
+  color: inherit;
+  letter-spacing: -0.5px;
+}
+
+.clock-card__date {
+  margin-top: var(--space-1);
+  font-size: 0.73rem;
+  color: var(--color-text-muted);
+}
+
+
+/* -----------------------------------------------
+   8. FOOTER
+----------------------------------------------- */
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  text-align: center;
+  padding: var(--space-4) var(--space-5);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+
+/* -----------------------------------------------
+   9. RESPONSIVE
+----------------------------------------------- */
+@media (max-width: 720px) {
+  .container { padding-inline: var(--space-5); }
+  .hero-clock { padding: var(--space-7) var(--space-5); }
+  .add-clock-panel { padding: var(--space-4) var(--space-5); }
+}
+
+@media (max-width: 480px) {
+  .container { padding-inline: var(--space-4); }
+  .main-content { padding-top: var(--space-6); gap: var(--space-6); }
+  .hero-clock { padding: var(--space-6) var(--space-4); }
+  .hero-clock__time { letter-spacing: -2px; }
+  .add-clock-panel__controls { flex-direction: column; }
+  .btn { justify-content: center; }
+  .cards-grid { gap: var(--space-2); }
+}
